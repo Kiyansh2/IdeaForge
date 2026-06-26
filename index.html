@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IdeaForge — by Kiyansh</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .app {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,0.1);
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 640px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+    }
+    .logo {
+      width: 38px; height: 38px;
+      background: #FFF3E0;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: #E65100;
+    }
+    .header-title { font-size: 18px; font-weight: 600; color: #1a1a1a; }
+    .header-sub { font-size: 12px; color: #888; }
+    .header-credit { margin-left: auto; text-align: right; }
+    .header-credit .name { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+    .header-credit .city { font-size: 11px; color: #aaa; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+    .pill {
+      font-size: 11px; padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(0,0,0,0.12);
+      color: #888; cursor: pointer;
+      background: transparent;
+      transition: all .15s;
+    }
+    .pill.active {
+      background: #E3F0FF; border-color: #90C4FF; color: #1565C0;
+    }
+    .idea-summary {
+      background: #f7f7f5;
+      border-radius: 8px;
+      padding: .75rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 13px;
+      display: none;
+    }
+    .idea-summary .label { color: #aaa; font-size: 11px; margin-bottom: 2px; }
+    .idea-summary .val { font-weight: 600; color: #1a1a1a; }
+    .chat {
+      display: flex; flex-direction: column;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+      min-height: 180px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .msg {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 85%;
+    }
+    .msg.ai { background: #f5f5f2; color: #1a1a1a; align-self: flex-start; }
+    .msg.user { background: #E3F0FF; color: #1565C0; align-self: flex-end; }
+    .input-row { display: flex; gap: 8px; align-items: flex-end; }
+    .input-row textarea {
+      flex: 1; resize: none; height: 58px;
+      font-size: 14px; padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.15);
+      background: #fff; color: #1a1a1a;
+      font-family: inherit; line-height: 1.5;
+      outline: none;
+    }
+    .input-row textarea:focus { border-color: rgba(0,0,0,0.3); }
+    .send-btn {
+      height: 58px; width: 58px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.15);
+      background: #fff; cursor: pointer;
+      font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s;
+      color: #1a1a1a;
+    }
+    .send-btn:hover { background: #f5f5f2; }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .footer-note {
+      font-size: 11px; color: #bbb;
+      text-align: center; margin-top: 8px;
+    }
+    .typing { padding: 10px 14px; display: flex; gap: 4px; align-items: center; }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #bbb;
+      animation: boun .9s infinite;
+      display: inline-block;
+    }
+    .dot:nth-child(2) { animation-delay: .2s; }
+    .dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes boun {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+    @media (max-width: 480px) {
+      .app { padding: 1rem; }
+      .pills { gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo"><i class="ti ti-hammer"></i></div>
+    <div>
+      <div class="header-title">IdeaForge</div>
+      <div class="header-sub">Turn your big idea into a real invention</div>
+    </div>
+    <div class="header-credit">
+      <div class="name">by Kiyansh</div>
+      <div class="city">Delhi, India 🇮🇳</div>
+    </div>
+  </div>
+
+  <div class="pills" id="pills">
+    <button class="pill active" data-i="0">1. The idea</button>
+    <button class="pill" data-i="1">2. The science</button>
+    <button class="pill" data-i="2">3. The challenges</button>
+    <button class="pill" data-i="3">4. The profit</button>
+    <button class="pill" data-i="4">5. The plan</button>
+  </div>
+
+  <div class="idea-summary" id="isummary">
+    <div class="label">Your invention</div>
+    <div class="val" id="ititle"></div>
+  </div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="input-row">
+    <textarea id="inp" placeholder="Describe your invention idea..." onkeydown="hk(event)"></textarea>
+    <button class="send-btn" id="sbtn" onclick="send()" aria-label="Send">
+      <i class="ti ti-arrow-up"></i>
+    </button>
+  </div>
+  <p class="footer-note">IdeaForge — for anyone with a big idea &nbsp;·&nbsp; by Kiyansh, age 10</p>
+</div>
+
+<script>
+const ST = [
+  { p: 'You are IdeaForge, a friendly encouraging AI invention coach. Ask simple enthusiastic questions to understand the invention: what problem it solves, how it works, who uses it. Short responses, one question at end. No markdown.' },
+  { p: 'You are IdeaForge. Explore the science behind the invention in simple fun terms. Encourage the user. One question at end. No markdown.' },
+  { p: 'You are IdeaForge. Discuss challenges honestly but encouragingly. What problems need solving? One question at end. No markdown.' },
+  { p: 'You are IdeaForge. Explore business potential. Products, buyers, value. Keep numbers exciting and simple. One question at end. No markdown.' },
+  { p: 'You are IdeaForge. Build a step by step life plan to make this real. Study, prototype, investors. Inspiring and realistic. Summarise the invention at end. No markdown.' }
+];
+
+const STAGES = ['The idea','The science','The challenges','The profit','The plan'];
+let si = 0, hist = [], idea = '', busy = false;
+
+function am(r, t) {
+  const c = document.getElementById('chat');
+  const d = document.createElement('div');
+  d.className = 'msg ' + (r === 'user' ? 'user' : 'ai');
+  d.textContent = t;
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+
+function showT() {
+  const c = document.getElementById('chat');
+  const d = document.createElement('div');
+  d.id = 'typ'; d.className = 'typing';
+  d.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+  c.appendChild(d); c.scrollTop = c.scrollHeight;
+}
+
+function hideT() { const t = document.getElementById('typ'); if (t) t.remove(); }
+
+function setS(n) {
+  si = n;
+  document.querySelectorAll('.pill').forEach((p, i) => p.classList.toggle('active', i === n));
+}
+
+function hk(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }
+
+async function send() {
+  const inp = document.getElementById('inp');
+  const t = inp.value.trim();
+  if (!t || busy) return;
+  inp.value = ''; busy = true;
+  document.getElementById('sbtn').disabled = true;
+  am('user', t);
+  hist.push({ role: 'user', content: t });
+  if (!idea && si === 0) {
+    idea = t.slice(0, 60) + (t.length > 60 ? '...' : '');
+    document.getElementById('ititle').textContent = idea;
+    document.getElementById('isummary').style.display = 'block';
+  }
+  showT();
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: ST[si].p + (idea ? ` Invention: "${idea}".` : ''),
+        messages: hist
+      })
+    });
+    const data = await r.json();
+    const rep = data.content?.map(c => c.text || '').join('') || 'Something went wrong, try again!';
+    hideT(); am('ai', rep);
+    hist.push({ role: 'assistant', content: rep });
+    if (hist.length >= 6 && si < ST.length - 1) {
+      setTimeout(() => {
+        setS(si + 1);
+        am('ai', 'Great progress! Ready for stage ' + (si + 1) + ': ' + STAGES[si] + '?');
+      }, 700);
+    }
+  } catch(e) {
+    hideT();
+    am('ai', 'Connection error — check your internet and try again!');
+  }
+  busy = false;
+  document.getElementById('sbtn').disabled = false;
+  document.getElementById('inp').focus();
+}
+
+document.getElementById('pills').addEventListener('click', e => {
+  const i = e.target.dataset.i;
+  if (i !== undefined) {
+    setS(+i); hist = [];
+    am('ai', 'Starting stage ' + STAGES[+i] + '. Tell me your invention idea!');
+  }
+});
+
+am('ai', 'Welcome to IdeaForge! Tell me your big invention idea and I will help you develop it step by step. What is it?');
+</script>
+</body>
+</html>
